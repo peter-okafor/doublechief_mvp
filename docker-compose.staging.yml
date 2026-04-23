@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: doublechief-v1-postgres-staging
+    environment:
+      POSTGRES_DB: doublechief_v1
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_v1_staging_data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d doublechief_v1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - doublechief-v1-network
+
+  backend:
+    image: ghcr.io/${GITHUB_REPOSITORY:-peter-okafor/doublechief}/v1-backend:${IMAGE_TAG:-develop}
+    container_name: doublechief-v1-backend-staging
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: doublechief_v1
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800000}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      VEXA_API_URL: ${VEXA_API_URL:-http://api-gateway:8000}
+      VEXA_ADMIN_API_URL: ${VEXA_ADMIN_API_URL:-http://admin-api:8001}
+      VEXA_ADMIN_API_TOKEN: ${VEXA_ADMIN_API_TOKEN:-token}
+      APP_BASE_URL: ${APP_BASE_URL}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    networks:
+      - doublechief-v1-network
+
+  web:
+    image: ghcr.io/${GITHUB_REPOSITORY:-peter-okafor/doublechief}/v1-web:${IMAGE_TAG:-develop}
+    container_name: doublechief-v1-web-staging
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
+    networks:
+      - doublechief-v1-network
+
+volumes:
+  postgres_v1_staging_data:
+    driver: local
+
+networks:
+  doublechief-v1-network:
+    driver: bridge

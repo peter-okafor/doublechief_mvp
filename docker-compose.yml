@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: doublechief_v1
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_v1_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8081"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: doublechief_v1
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: ${JWT_SECRET:-doublechief-v1-secret-key-minimum-32-characters-long}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: http://localhost:8085/api/v1/calendar/callback
+      VEXA_API_URL: ${VEXA_API_URL:-http://api-gateway:8000}
+      VEXA_ADMIN_API_URL: ${VEXA_ADMIN_API_URL:-http://admin-api:8001}
+      VEXA_ADMIN_API_TOKEN: ${VEXA_ADMIN_API_TOKEN:-token}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://localhost:8085,http://localhost:80,exp://localhost:8085
+    networks:
+      - default
+      - doublechief_v1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_v1_data:
+
+networks:
+  default:
+    driver: bridge
+  doublechief_v1:
+    external: true
+    name: doublechief_v1

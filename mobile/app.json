@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "DoubleChief",
+    "slug": "doublechief-v1",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0D0D"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.doublechief.v1"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D0D0D"
+      },
+      "package": "com.doublechief.v1",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [{ "scheme": "doublechief" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "scheme": "doublechief",
+    "extra": {
+      "apiUrl": "http://localhost:8081"
+    }
+  }
+}

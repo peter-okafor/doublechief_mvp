@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:5173",
+      "localStorage": [
+        {
+          "name": "persist:doublechief-v1-web",
+          "value": "{\"auth\":\"{\\\"accessToken\\\":\\\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJlMmUudGVzdEBkb3VibGVjaGllZi5jb20iLCJpYXQiOjE3NzY5MDM1NjUsImV4cCI6MTc3Njk4OTk2NX0.cnbXFR92X45XmTAgndMuel08U47psxxYyLW8t8rqFz8\\\",\\\"refreshToken\\\":\\\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJlMmUudGVzdEBkb3VibGVjaGllZi5jb20iLCJpYXQiOjE3NzY5MDM1NjUsImV4cCI6MTc3NzUwODM2NX0.zsH930P-6eCVbvAHdi-3KJk15YfydbEWlvyR55pu6-g\\\",\\\"user\\\":{\\\"id\\\":1,\\\"email\\\":\\\"e2e.test@doublechief.com\\\",\\\"firstName\\\":\\\"E2E\\\",\\\"lastName\\\":\\\"Test\\\",\\\"avatarUrl\\\":null,\\\"googleCalendarConnected\\\":false},\\\"isAuthenticated\\\":true}\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}"
+        }
+      ]
+    }
+  ]
+}
